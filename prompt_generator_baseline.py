@@ -255,50 +255,50 @@ end
     df_examples = pd.read_json(path.format(file_name = "examples.json"), orient='records', lines=False)
 
     if reduce_or_not ==False:
-        example_combinations = [[4,28,29,30,31]+[0,1,13]+[17], # "概率与统计题"|"组合数学题"|"应用题"
-                                [11,12,15,18]+[0,1,13], # "平面直角坐标系题"|"平面几何题"|"解析几何题"
-                                [16,22,26,37]+[0,1,13], # "空间几何对象位置关系题"|"空间几何体性质运算题"|"空间坐标系与代数分析题"
-                                [21,23,24]+[0,1,2,3,13], # "矩阵题"
-                                [7,9,10,35]+[0,1,2,3,13], # "复数题"
-                                [4,27]+[0,1,2,3,13,31]+[17], # "集合题"|"数论题"
-                                [5,9,14,27]+[0,1,2,3,13], # "方程求解题"|"不等式证明题"|"含参方程讨论题"|"函数题"|"分析题"
-                                [6,8,21]+[0,1,2,3,13], # "数列与级数题"
-                                [19,20,25]+[0,1,2,3,13], # "向量题"
-                                [32,33,34,36]+[0,1,13]] # "算术题"
+        example_combinations = [[4,28,29,30,31]+[0,1,13]+[17], # "Probability and Statistics Problem"|"Combinatorics Problem"|"Word Problem"
+                                [11,12,15,18]+[0,1,13], # "Plane Coordinate System Problem"|"Plane Geometry Problem"|"Analytic Geometry Problem"
+                                [16,22,26,37]+[0,1,13], # "Spatial Geometric Object Position Relationship Problem"|"Spatial Geometric Solid Property Calculation Problem"|"空间坐标系与代数Analysis Problem"
+                                [21,23,24]+[0,1,2,3,13], # "Matrix Problem"
+                                [7,9,10,35]+[0,1,2,3,13], # "Complex Number Problem"
+                                [4,27]+[0,1,2,3,13,31]+[17], # "Set Problem"|"Number Theory Problem"
+                                [5,9,14,27]+[0,1,2,3,13], # "Equation Solving Problem"|"Inequality Proof Problem"|"Equation with Parameter Discussion Problem"|"Function Problem"|"Analysis Problem"
+                                [6,8,21]+[0,1,2,3,13], # "Sequence and Series Problem"
+                                [19,20,25]+[0,1,2,3,13], # "Vector Problem"
+                                [32,33,34,36]+[0,1,13]] # "Arithmetic Problem"
     else:
-        example_combinations = [[30,31], # "概率与统计题"|"组合数学题"|"应用题"
-                                [15,18], # "平面直角坐标系题"|"平面几何题"|"解析几何题"
-                                [26,37], # "空间几何对象位置关系题"|"空间几何体性质运算题"|"空间坐标系与代数分析题"
-                                [23,24], # "矩阵题"
-                                [10,35], # "复数题"
-                                [4,27], # "集合题"|"数论题"
-                                [14,27], # "方程求解题"|"不等式证明题"|"含参方程讨论题"|"函数题"|"分析题"
-                                [8,21], # "数列与级数题"
-                                [20,25], # "向量题"
-                                [32,33,34,36]] # "算术题"
+        example_combinations = [[30,31], # "Probability and Statistics Problem"|"Combinatorics Problem"|"Word Problem"
+                                [15,18], # "Plane Coordinate System Problem"|"Plane Geometry Problem"|"Analytic Geometry Problem"
+                                [26,37], # "Spatial Geometric Object Position Relationship Problem"|"Spatial Geometric Solid Property Calculation Problem"|"空间坐标系与代数Analysis Problem"
+                                [23,24], # "Matrix Problem"
+                                [10,35], # "Complex Number Problem"
+                                [4,27], # "Set Problem"|"Number Theory Problem"
+                                [14,27], # "Equation Solving Problem"|"Inequality Proof Problem"|"Equation with Parameter Discussion Problem"|"Function Problem"|"Analysis Problem"
+                                [8,21], # "Sequence and Series Problem"
+                                [20,25], # "Vector Problem"
+                                [32,33,34,36]] # "Arithmetic Problem"
     examples_set = set()
 
     for problem_type in problem_type_list:
         match problem_type:
-            case "概率与统计题"|"组合数学题"|"应用题":
+            case "Probability and Statistics Problem"|"Combinatorics Problem"|"Word Problem":
                 examples_set = examples_set.union(set(example_combinations[0]))
-            case "平面直角坐标系题"|"平面几何题"|"解析几何题":
+            case "Plane Coordinate System Problem"|"Plane Geometry Problem"|"Analytic Geometry Problem":
                 examples_set = examples_set.union(set(example_combinations[1]))
-            case "空间几何对象位置关系题"|"空间几何体性质运算题"|"空间坐标系与代数分析题":
+            case "Spatial Geometric Object Position Relationship Problem"|"Spatial Geometric Solid Property Calculation Problem"|"空间坐标系与代数Analysis Problem":
                 examples_set = examples_set.union(set(example_combinations[2]))
-            case "矩阵题":
+            case "Matrix Problem":
                 examples_set = examples_set.union(set(example_combinations[3]))
-            case "复数题":
+            case "Complex Number Problem":
                 examples_set = examples_set.union(set(example_combinations[4]))
-            case "集合题"|"数论题":
+            case "Set Problem"|"Number Theory Problem":
                 examples_set = examples_set.union(set(example_combinations[5]))
-            case "方程求解题"|"不等式证明题"|"含参方程讨论题"|"函数题"|"分析题":
+            case "Equation Solving Problem"|"Inequality Proof Problem"|"Equation with Parameter Discussion Problem"|"Function Problem"|"Analysis Problem":
                 examples_set = examples_set.union(set(example_combinations[6]))
-            case "数列与级数题":
+            case "Sequence and Series Problem":
                 examples_set = examples_set.union(set(example_combinations[7]))
-            case "向量题":
+            case "Vector Problem":
                 examples_set = examples_set.union(set(example_combinations[8]))
-            case "算术题":
+            case "Arithmetic Problem":
                 examples_set = examples_set.union(set(example_combinations[9]))
             case _ :
                 print("没有匹配")
