@@ -3,7 +3,7 @@ import json
 import threading
 import queue
 import traceback
-# 定义重要和忽略的 method 列表
+
 IMPORTANT_METHODS = {'textDocument/publishDiagnostics'}
 IGNORED_METHODS = {
     'workspace/inlayHint/refresh',
@@ -12,8 +12,12 @@ IGNORED_METHODS = {
     'client/registerCapability'
 }
 
-# 工作线程数量
+
 NUM_WORKERS = 5
+
+URI = "file:///d%3A/{path_to_lean}/lean_enviroment/lean_examples/" # replace the {path_to_lean} to your path to lean enviroment as uri
+
+ROOT_PATH_TO_LEAN = "root/path/to/lean_enviroment"  # replace the {path_to_lean} to your path to lean enviroment
 
 def make_lsp_message(payload: dict) -> bytes:
     message = json.dumps(payload)
@@ -101,7 +105,7 @@ def task_manager(lean_server,tm_id,msg_queue,task_queue,notification_queue,basel
                     "method": "textDocument/didChange",
                     "params": {
                         "textDocument": {
-                            "uri": f"file:///d%3A/jiangzeshi/code/math-reason-by-verifying/lean_enviroment/Test/worker_{tm_id}_.lean",
+                            "uri": URI + "worker_{tm_id}_.lean",
                             "version": version
                         },
                         "contentChanges": [
@@ -127,7 +131,7 @@ def task_manager(lean_server,tm_id,msg_queue,task_queue,notification_queue,basel
                     "method": "textDocument/didChange",
                     "params": {
                         "textDocument": {
-                            "uri": f"file:///d%3A/jiangzeshi/code/math-reason-by-verifying/lean_enviroment/Test/worker_{tm_id}_.lean",
+                            "uri": URI + "worker_{tm_id}_.lean",
                             "version": version
                         },
                         "contentChanges": [
@@ -176,7 +180,6 @@ def task_manager(lean_server,tm_id,msg_queue,task_queue,notification_queue,basel
 
 def server_initialzation(lean_path):
     try:
-        # 启动 Lean 语言服务器进程（确保你已经安装好 Lean 和 lake）
         lean_server = subprocess.Popen(
             ["lake", "serve"],
             stdin=subprocess.PIPE,
@@ -186,14 +189,13 @@ def server_initialzation(lean_path):
             cwd= lean_path
         )
 
-        # 发送 LSP 初始化消息
         initialize_msg = {
             "jsonrpc": "2.0",
             "id": 1,
             "method": "initialize",
             "params": {
                 "processId": None,
-                "rootPath": "d:\\jiangzeshi\\code\\math-reason-by-verifying\\lean_enviroment",
+                "rootPath": ROOT_PATH_TO_LEAN,
                 "rootUri": "file://" + lean_path,
                 "capabilities": {
                     "workspace": {
@@ -664,7 +666,7 @@ def server_initialzation(lean_path):
                     "trace": "verbose",
                     "workspaceFolders": [
                         {
-                            "uri": "file:///d%3A/jiangzeshi/code/math-reason-by-verifying/lean_enviroment",
+                            "uri": URI,
                             "name": "lean_enviroment"
                         }]
             }
@@ -681,13 +683,11 @@ def server_initialzation(lean_path):
                 content = lean_server.stdout.read(content_length)
                 msg = json.loads(content)
                 if 'result' in msg and 'capabilities' in msg['result']:
-                    # Lean Server 初始化响应
                     break
                 
             except Exception as e:
-                print("❌ Read error:", e)
+                print(" Read error:", e)
 
-        # 2. 发送 initialized 通知
         initialized_msg = {
             "jsonrpc": "2.0",
             "method": "initialized",
@@ -695,7 +695,7 @@ def server_initialzation(lean_path):
         }
         send_message(lean_server, initialized_msg)
 
-        print("✅ Lean server initialized!")
+        print(" Lean server initialized!")
         return lean_server
     except:
         return "failed"
@@ -721,7 +721,7 @@ def start_workers(lean_server,mathlib_environment):
             "method": "textDocument/didOpen",
             "params": {
                 "textDocument": {
-                    "uri": f"file:///d%3A/jiangzeshi/code/math-reason-by-verifying/lean_enviroment/Test/worker_{i}_.lean",
+                    "uri": URI + "worker_{tm_id}_.lean",
                     "languageId": "lean4",
                     "version": 0,
                     "text": mathlib_environment
@@ -743,9 +743,6 @@ def start_lean_server(lean_path):
 
 
 def lean_initialization(lean_path,baseline=False):
-    # lean_file_path = lean_path + "/Test/enviroment.lean"
-    # with open(lean_file_path, encoding='utf-8') as f:
-    #     mathlib_environment = f.read()
     if baseline == False:
         mathlib_environment = """import Mathlib
 

@@ -9,76 +9,9 @@ from openai import OpenAI
 import json
 import traceback
 
-api_source = "bytedance"
-model = "dsV3"
+client = OpenAI(api_key="", base_url="")
 
-if api_source == 'bytedance' :
-    client = OpenAI(api_key="f43ac87f-c54c-4b27-9116-022340701fa6", base_url="https://ark.cn-beijing.volces.com/api/v3/")
-
-    deepseek_V3 = "ep-20250416214309-qcjxw"
-    deepseek_R1 = "ep-20250215223935-6lpqj"
-    deepseek_V3_1 = "ep-20250910171932-pbr94"
-    if model == 'dsV3':
-        used_model = deepseek_V3
-    elif model == 'dsV31':
-        used_model = deepseek_V3_1
-    else:
-        raise ValueError('model do not exist')
-
-elif api_source == 'aliyun':
-    client = OpenAI(api_key="sk-6127dfc9e325463a9a83e5abf61eab2b", base_url="https://dashscope.aliyuncs.com/compatible-mode/v1/")
-
-    deepseek_V3 = "deepseek-v3"
-    deepseek_R1 = "deepseek-r1"
-    qwen_235B = "qwen3-235b-a22b-instruct-2507"
-    qwen_coder = "qwen3-coder-480b-a35b-instruct"
-    qwen_max = "qwen-max"
-    qwen_plus = "qwen-plus"
-    if model == "dsV3":
-        used_model = deepseek_V3
-    elif model == 'qwen-plus':
-        used_model = qwen_plus
-    elif model == 'qwen-max':
-        used_model = qwen_max
-    elif model == 'qwen-coder':
-        used_model = qwen_coder
-    elif model == 'qwen-235B':
-        used_model = qwen_235B
-    else:
-        raise ValueError('model do not exist')
-
-elif api_source == 'openrouter' :
-    client = OpenAI(api_key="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", base_url="https://openrouter.ai/api/v1")
-    Qwen3_235B = "qwen/qwen3-235b-a22b-2507"
-    Qwen3_coder_480B = "qwen/qwen3-coder"
-    if model == 'qwen-coder':
-        used_model = Qwen3_coder_480B
-    elif model == 'qwen-235B':
-        used_model = Qwen3_235B
-    else:
-        raise ValueError('model do not exist')
-
-elif api_source == 'siliconflow':
-    client = OpenAI(api_key="sk-oiohwjnkqkhmjgzzadhqmfoelfpksfcuwnomhsdjcnodniyv", base_url="https://api.siliconflow.cn")
-    Qwen3_235B = "Qwen/Qwen3-235B-A22B-Instruct-2507"
-    Qwen3_80B = "Qwen/Qwen3-Next-80B-A3B-Instruct"
-    if model == 'qwen-coder':
-        used_model = Qwen3_80B
-    elif model == 'qwen-235B':
-        used_model = Qwen3_235B
-    else:
-        raise ValueError('model do not exist')
-
-elif api_source == 'ppio':
-    client = OpenAI(api_key="sk_Jnd6G8JuMqilTgawRbHzDD2EjKiybrAxt2VJa2Fg79I", base_url="https://api.ppinfra.com/openai")
-    kimi_k2 = "moonshotai/kimi-k2-instruct"
-    Qwen3_235B = "qwen/qwen3-235b-a22b-instruct-2507"
-    if model == "kimik2":
-        used_model = kimi_k2
-    elif model == 'qwen-235B':
-        used_model = Qwen3_235B
-    else:
-        raise ValueError('model do not exist')
+used_model = ""
 
 
 def token_used(row,usage):

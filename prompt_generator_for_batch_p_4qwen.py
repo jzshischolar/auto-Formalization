@@ -6,63 +6,11 @@ import re
 import lean4_parse_p
 
 def example_generator(stage):
-    info_extract_example_1 = """
-```json
-{
-  "stem_info": {
-    "stem_info_1": "Mary has $30$ dollars",
-    "stem_info_2": "Mary wants to buy one large pizza, one medium pizza, and three drinks",
-    "stem_info_3": "Each drink costs $p$ dollars",
-    "stem_info_4": "The price of a medium pizza is twice the price of a drink",
-    "stem_info_5": "The price of a large pizza is three times the price of a drink",
-    "stem_info_6": "How much money will Mary have left after purchasing these items? ",
-    "stem_info_7": "Express the answer as an expression in terms of $p$."
-  }
-}
-```
-"""
-    info_extract_example_2 = """
-```json
-{
-  "stem_info": {
-    "stem_info_1": "The function $f(x)$ is a piecewise function",
-    "stem_info_2": "If $x > 2$, $f(x) = a x + 3$",
-    "stem_info_3": "If $-2 \\leq x \\leq 2$, $f(x) = x - 5$",
-    "stem_info_4": "If $x < -2$, $f(x) = 2 x - b$",
-    "stem_info_5": "The function $f(x)$ is continuous",
-    "stem_info_6": "Need to find the value of $a + b$"
-  }
-}
-```
-"""
-    info_extract_example_3 = """
-```json
-{
-  "stem_info": {
-    "stem_info_1": "The equation is in the form $$(x-2)^{(25-x^2)}=1$$",
-    "stem_info_2": "Need to find the number of integer solutions x that satisfy the equation"
-  }
-}
-```
-"""
 
     classification_example_for_1 = """
 ```json
 {
-"按考察方向分类":{
-"类型":["应用题","方程求解题"],
-"额外类型":{
-"是否需要引入额外类型":"否",
-"如果需要引入额外类型则说明原因":""
-}
-},
-"按涉及到的数学对象分类":{
-"所涉及数学对象":["方程"],
-"额外数学对象":{
-"是否需要引入额外数学对象":"否",
-"如果需要引入额外数学对象则说明原因":""
-}
-}
+"type":["Word Problem","Equation Solving Problem"],
 }
 ```
 """
@@ -70,48 +18,18 @@ def example_generator(stage):
     classification_example_for_2 = """
 ```json
 {
-"按考察方向分类":{
-"类型":["函数题"],
-"额外类型":{
-"是否需要引入额外类型":"否",
-"如果需要引入额外类型则说明原因":""
-}
-},
-"按涉及到的数学对象分类":{
-"所涉及数学对象":["函数"],
-"额外数学对象":{
-"是否需要引入额外数学对象":"否",
-"如果需要引入额外数学对象则说明原因":""
-}
-}
+"type":["Function Problem"]
 }
 ```
 """
     classification_example_for_3 = """
 ```json
 {
-"按考察方向分类":{
-"类型":["方程求解题"],
-"额外类型":{
-"是否需要引入额外类型":"否",
-"如果需要引入额外类型则说明原因":""
-}
-},
-"按涉及到的数学对象分类":{
-"所涉及数学对象":["方程"],
-"额外数学对象":{
-"是否需要引入额外数学对象":"否",
-"如果需要引入额外数学对象则说明原因":""
-}
-}
+"type":["Equation Solving Problem"],
 }
 ```
 """
     match stage:
-        case "info_extract":
-            return (info_extract_example_1,
-                    info_extract_example_2,
-                    info_extract_example_3)
         case "classification":
             return (
                 classification_example_for_1,
@@ -123,93 +41,60 @@ def example_generator(stage):
 
 def classification_prompt(problem_info_str):
     classification_prompt_str = f"""
-请你按照如下的分类标准对给出的数学问题进行分类并明确该问题中涉及到的数学对象，以方便后续利用lean4对该问题进行形式化描述。
-首先按考察方向分类，预设的分类包括：["算术题","集合题","数论题","复数题","方程求解题","不等式证明题","含参方程讨论题","函数题","分析题","平面直角坐标系题","概率与统计题","组合数学题","数列与级数题","向量题","矩阵题","平面几何题","空间几何对象位置关系题","空间几何体性质运算题","空间坐标系与代数分析题","解析几何题","应用题"]
-考察学生运算能力的问题为"算术题"；
+Please classify the given math problem according to the following classification criteria and clearly identify the mathematical objects involved in the problem, to facilitate subsequent formalization of the problem using Lean 4.
 
-考察学生对集合的运算（交、并、差、求势等）与理解的问题为"集合题";
+["Arithmetic Problem", "Set Problem", "Number Theory Problem", "Complex Number Problem", "Equation Solving Problem", "Inequality Proof Problem", "Equation with Parameter Discussion Problem", "Function Problem", "Analysis Problem", "Plane Coordinate System Problem", "Probability and Statistics Problem", "Combinatorics Problem", "Sequence and Series Problem", "Vector Problem", "Matrix Problem", "Plane Geometry Problem", "Spatial Geometric Object Position Relationship Problem", "Spatial Geometric Solid Property Calculation Problem", "Spatial Coordinate System and Algebraic Analysis Problem", "Analytic Geometry Problem", "Word Problem"]  
 
-考察学生对整数、有理数性质的理解与应用的问题为"数论题"；
-
-考察学生对复数运算、几何表示的理解与运用的问题为"复数题"；
-
-考察学生对方程求根、方程组解法的问题为"方程求解题"；
-考察学生对均值不等式、柯西不等式应用等不等式性质运用的题为"不等式证明题"；
-考察学生对含参方程根的分布进行分析讨论的题为"含参方程讨论题"；
-
-考察学生对函数性质的理解与运用、计算或函数图像变化的题为"函数题"；
-考察学生对实数极限、积分、导数性质的理解与运用的题为"分析题"；
-
-考察学生对平面直角坐标系中点坐标、直线、线段、简单曲线等坐标对象的理解运算的题目为"平面直角坐标系题"
-
-考察学生对古典概型、条件概率、方差分析、回归直线拟合等概念理解的问题为"概率与统计题"；
-
-考察学生对排列组合的理解、运用、计算的问题为"组合数学题"；
-
-考察学生对数列、级数等对象性质理解与运算（推导通项公式、级数求和）的题为"数列与级数题"；
-
-考察学生对向量概念理解与运用的问题为"向量题"；
-
-考察学生对矩阵基本性质理解与运算的问题为"矩阵题"；
-
-考察学生对平面几何对象的几何性质、相对位置关系、相对形状关系等（如三角形全等、四边形内角和等性质）的理解与运用的问题为"平面几何题"；
-
-考察学生对空间几何对象（点线面）相对位置关系（平行、共线、异面）、度量性质理解与运用，不关心其绝对位置，不在坐标系中描述的问题为"空间几何对象位置关系题"；
-
-考察学生对几何体的相对位置、形状关系、度量性质（体积、表面积、截面面积、距离等）进行定量计算或推理的问题为"空间几何体性质运算题"；
-
-考察学生通过建立坐标系，将几何问题转化为代数运算（向量、方程等）的问题为"空间坐标系与代数分析题"；
-
-考察学生对直线与圆锥曲线（圆、椭圆、抛物线、双曲线）位置关系与解析求解的问题为"解析几何题"；
-
-考察学生将现实生活概念抽象为数学对象的问题为"应用题"；
-
-然后按涉及的数学对象分类，预设的分类包括：["数","复数","方程","函数","平面坐标对象","解析几何对象","平面几何图形","三维基础几何对象","三维复杂几何图形","坐标系立体几何对象","集合","命题","概率统计对象","排列组合对象","数列","向量","矩阵"]
-其中：
-
-"数"包括自然数、整数、有理数、无理数、实数；
-"方程"包括一元一次方程、一元二次方程、二元方程、不等式方程等；
-"函数"包括一次函数、二次函数、多项式函数、反比例函数、分段函数、指数函数、对数函数、三角函数、幂函数等；
-"平面坐标对象"包括点坐标、线段端点坐标、射线起点坐标、曲线端点坐标等通过坐标点描述的对象；
-"解析几何对象"包括抛物线方程、椭圆方程、双曲线方程等通过坐标系中的解析方程描述的对象；
-"平面几何图形"包括三角形、四边形、圆形等研究相对位置形状关系（相似、相切）及性质（面积）为目的的几何对象，不关心其绝对位置，不在坐标系中描述；
-"三维基础几何对象"包括三维空间中的点、线、面等以研究其相对位置关系为目的，不关心绝对位置，不在坐标系中描述；
-"三维复杂几何图形"包括棱柱、球体、锥体等，以研究其形状性质为目的，不关心其绝对位置，不在坐标系中描述；
-"坐标系立体几何对象"包括在三维直角坐标系中描述的棱柱、锥体、球体等；
-"集合"包括以各种数学对象为元素的集合，如实数几何、整数集合、其它复杂对象的集合等；
-"概率统计对象"包括样本空间、概率函数、随机变量等；
-"排列组合对象"包括排列、组合等组合数学对象；
-"数列"包括等差数列、等比数列等；
-"向量"包括平面向量、三维向量等；
-"矩阵"包括各种阶数的矩阵对象；
-
-注意：一个数学问题可能属于多个分类，如一些综合性较强的题目既涉及到平面几何图形又涉及到平面坐标对象。
-注意：原则上你只能从给定的预设类型中进行选择，但是如果你认为给定的预设类型不能充分表达当前问题的类型，可以填写\"额外类型\"字段，并给出补充说明。
-注意：原则上你只能从给定的预设对象中进行选择，但是如果你认为当前问题涉及到其它数学对象，可以填写\"额外数学对象\"，并给出补充说明。
-注意：因为后续会利用lean4对该数学问题进行形式化描述，你必须尽可能全面的提取题目中涉及到的对象，如果存在某些特殊的非标准对象，则必须填写\"额外数学对象\"字段。
-注意：如果问题的分类比较模糊，则通过该问题涉及到的数学对象给出分类，如涉及到方程则为"方程求解题"，涉及到集合则为"集合题"，涉及到函数则为"函数题"
+- Problems testing students' computational skills are classified as "Arithmetic Problem".  
+- Problems testing students' understanding and operations on sets (intersection, union, difference, cardinality, etc.) are classified as "Set Problem".  
+- Problems testing students' understanding and application of properties of integers and rational numbers are classified as "Number Theory Problem".  
+- Problems testing students' understanding and application of complex number operations and geometric representations are classified as "Complex Number Problem".  
+- Problems requiring students to find roots of equations or solve systems of equations are classified as "Equation Solving Problem".  
+- Problems involving the application of inequality properties, such as the mean inequality or Cauchy-Schwarz inequality, are classified as "Inequality Proof Problem".  
+- Problems requiring students to analyze and discuss the distribution of roots of equations containing parameters are classified as "Equation with Parameter Discussion Problem".  
+- Problems testing students' understanding and application of function properties, computations, or function graph transformations are classified as "Function Problem".  
+- Problems testing students' understanding and application of real number limits, integrals, and derivatives are classified as "Analysis Problem".  
+- Problems involving the understanding and computation of coordinate objects (like point coordinates, line segments, rays, simple curves) in the plane coordinate system are classified as "Plane Coordinate System Problem".  
+- Problems testing students' understanding of concepts like classical probability, conditional probability, analysis of variance, regression line fitting, etc., are classified as "Probability and Statistics Problem".  
+- Problems testing students' understanding, application, and computation of permutations and combinations are classified as "Combinatorics Problem".  
+- Problems testing students' understanding and computation of sequences and series (e.g., finding general term formulas, summing series) are classified as "Sequence and Series Problem".  
+- Problems testing students' understanding and application of vector concepts are classified as "Vector Problem".  
+- Problems testing students' understanding and computation of basic matrix properties are classified as "Matrix Problem".  
+- Problems testing students' understanding and application of geometric properties, relative positional relationships, and relative shape relationships of plane geometric objects (e.g., triangle congruence, sum of interior angles of a quadrilateral) are classified as "Plane Geometry Problem".  
+- Problems testing students' understanding and application of relative positional relationships (parallelism, collinearity, skew lines) and metric properties of spatial geometric objects (points, lines, planes), without concern for absolute position and not described in a coordinate system, are classified as "Spatial Geometric Object Position Relationship Problem".  
+- Problems involving quantitative calculation or reasoning about the relative position, shape relationships, and metric properties (volume, surface area, cross-sectional area, distance, etc.) of geometric solids are classified as "Spatial Geometric Solid Property Calculation Problem".  
+- Problems where students establish a coordinate system to transform geometric problems into algebraic operations (vectors, equations, etc.) are classified as "Spatial Coordinate System and Algebraic Analysis Problem".  
+- Problems testing students' understanding of the positional relationships and analytical solutions involving lines and conic sections (circles, ellipses, parabolas, hyperbolas) are classified as "Analytic Geometry Problem".  
+- Problems requiring students to abstract real-life concepts into mathematical objects are classified as "Word Problem".  
 
 
-待处理的问题：question:{{
+Note: A math problem may belong to multiple categories. For example, comprehensive problems may involve both plane geometric figures and plane coordinate objects.  
+Note: In principle, you should only choose from the given predefined types. However, if you believe the predefined types are insufficient to fully express the current problem's type, you may fill in the "Additional Type" field and provide a supplementary explanation.  
+Note: In principle, you should only choose from the given predefined objects. However, if you believe the current problem involves other mathematical objects, you may fill in the "Additional Mathematical Objects" field and provide a supplementary explanation.  
+Note: Because the subsequent step involves formalizing the math problem using Lean 4, you must extract the objects involved in the problem as comprehensively as possible. If there are special non-standard objects, you must fill in the "Additional Mathematical Objects" field.  
+Note: If the problem's classification is ambiguous, classify it based on the mathematical objects involved. For example, if it involves equations, classify it as an "Equation Solving Problem"; if it involves sets, classify it as a "Set Problem"; if it involves functions, classify it as a "Function Problem".
+
+
+problem for you to tackle:{{
 {problem_info_str}
 }}
+problem: 
+example:
+problem: {example_generator("info_extract")[0]}
 
-第一个参考示例如下：
-问题：{example_generator("info_extract")[0]}
-
-你的回答应该是严格的json格式。
+Your response should be json:
 {example_generator("classification")[0]}
 
-第二个参考示例如下：
-问题：{example_generator("info_extract")[1]}
+exmaple:
+problem: {example_generator("info_extract")[1]}
 
-你的回答应该是严格的json格式。
+Your response should be json:
 {example_generator("classification")[1]}
 
-第三个参考示例如下：
-问题：{example_generator("info_extract")[2]}
+example:
+problem: {example_generator("info_extract")[2]}
 
-你的回答应该是严格的json格式。
+Your response should be json:
 {example_generator("classification")[2]}
 
 """
