@@ -1,6 +1,6 @@
-# This is the code and results repository of the paper LoC-Decomp under review in ICLR.
+# This is the code and experimental results repository of the paper LoC-Decomp published in ICLR 2026.
 
-## The experiment results are all in the folder results
+## The experimental results are all in the folder results
 
 ## Code setup
 For runing the code, the user have to configure their python version to 3.12, and Lean4 version to v4.18.0-rc1.
